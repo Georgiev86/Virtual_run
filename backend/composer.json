@@ -1,0 +1,14 @@
+{
+    "name": "haydushki/app",
+    "description": "Сървър за виртуалното бягане",
+    "require": {
+        "php": ">=8.3",
+        "ext-mbstring": "*",
+        "ext-pdo_sqlite": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    }
+}

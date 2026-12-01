@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App;
+
+use PDO;
+use RuntimeException;
+
+final class Database
+{
+    private PDO $pdo;
+
+    public function __construct(string $path, string $schemaFile)
+    {
+        $dir = dirname($path);
+        if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
+            throw new RuntimeException('Не мога да отворя папката за базата.');
+        }
+        $this->pdo = new PDO('sqlite:' . $path, null, null, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        ]);
+        $this->pdo->exec('PRAGMA foreign_keys = ON');
+        $this->pdo->exec('PRAGMA busy_timeout = 3000');
+        $this->pdo->exec('PRAGMA journal_mode = WAL');
+        $this->migrate($schemaFile);
+    }
+
+    public function pdo(): PDO
+    {
+        return $this->pdo;
+    }
+
+    public function one(string $sql, array $params = []): ?array
+    {
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+        $row = $stmt->fetch();
+        return $row === false ? null : $row;
+    }
+
+    public function all(string $sql, array $params = []): array
+    {
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
+    public function run(string $sql, array $params = []): void
+    {
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+    }
+
+    private function migrate(string $schemaFile): void
+    {
+        $exists = $this->pdo
+            ->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'routes'")
+            ->fetch();
+        if ($exists) {
+            return;
+        }
+        $sql = file_get_contents($schemaFile);
+        if ($sql === false || trim($sql) === '') {
+            throw new RuntimeException('Липсва схемата.');
+        }
+        $this->pdo->exec($sql);
+    }
+}
