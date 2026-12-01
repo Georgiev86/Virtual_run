@@ -22,7 +22,7 @@ npm install
 npm run dev
 ```
 
-Отвори http://127.0.0.1:5173
+Отвори http://127.0.0.1:5280
 
 Vite праща `/api` към PHP. Базата е `backend/storage/app.sqlite`. Схемата е `backend/database/schema.sql` и се пуска само върху празен локален файл.
 
