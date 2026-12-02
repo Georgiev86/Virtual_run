@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { allRoutes } from '../data/routes'
 import { DistanceChoice } from '../components/DistanceChoice'
 import { Hero } from '../components/Hero'
 import { HowItWorks } from '../components/HowItWorks'
@@ -9,11 +11,19 @@ import { RouteSection } from '../components/RouteSection'
 import { ShortRoutes } from '../components/ShortRoutes'
 
 export function HomePage() {
-  const [slug, setSlug] = useState('haydushki-50')
+  const [params] = useSearchParams()
+  const asked = params.get('patea')
+  const [slug, setSlug] = useState(allRoutes.some((route) => route.slug === asked) ? asked ?? 'haydushki-50' : 'haydushki-50')
 
   useEffect(() => {
     document.title = 'По хайдушките пътеки – 50 км'
   }, [])
+
+  useEffect(() => {
+    if (!asked || !allRoutes.some((route) => route.slug === asked)) return
+    setSlug(asked)
+    document.getElementById('zapisvane')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [asked])
 
   function choose(next: string) {
     setSlug(next)

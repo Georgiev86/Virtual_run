@@ -5,6 +5,7 @@ import { AddActivityForm } from '../components/AddActivityForm'
 import { MedalArt } from '../components/MedalShowcase'
 import { PointPhoto } from '../components/RouteSection'
 import { RouteMap } from '../components/RouteMap'
+import { allRoutes } from '../data/routes'
 import { landmarks } from '../data/landmarks'
 import { formatKm, formatWhen } from '../lib/format'
 import type { Progress } from '../types'
@@ -95,13 +96,8 @@ export function ProgressPage() {
       <p className="mt-3 text-lg">Здравей, {participant.name}.</p>
       <p className="mt-2 max-w-2xl leading-relaxed text-stone/80">
         {finished
-          ? route.has_medal
-            ? `Стигна края. Медалът е заслужен и тръгва към офиса, който си написал.`
-            : 'Късата пътека е мината. Ако искаш медал, запиши 30 или 50 км.'
+          ? `Готово. Тези ${formatKm(route.km)} км са целият път и тук спира.`
           : `Още ${formatKm(Math.max(0, route.km - participant.total_km))} км до края.`}
-        {participant.total_km > route.km
-          ? ` Записани са ${formatKm(participant.total_km)} км. Маркерът е на края (${formatKm(route.km)} км).`
-          : ''}
       </p>
       {participant.courier && (
         <p className="mt-3 text-sm text-stone/80">Офис за медала: {participant.courier}</p>
@@ -165,23 +161,55 @@ export function ProgressPage() {
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="space-y-4">
-          <AddActivityForm code={participant.code} onAdded={onAdded} />
-          <div className="rounded-3xl border border-stone/10 p-5">
-            <button
-              type="button"
-              onClick={onStrava}
-              className="rounded-full border border-stone/20 px-5 py-2.5 font-semibold hover:border-copper"
-            >
-              Свържи Strava
-            </button>
-            <p className="mt-3 text-sm leading-relaxed text-stone/70">
-              Ръчното записване работи сега. Strava е следващата стъпка.
-            </p>
-            {stravaNote && <p className="mt-2 text-sm">{stravaNote}</p>}
-          </div>
+          {finished ? (
+            <div className="rounded-3xl bg-stone px-6 py-7 text-limestone">
+              <p className="text-sm uppercase tracking-[0.18em] text-copper">Изпълнена</p>
+              <h2 className="mt-2 font-serif text-3xl">Стигна края на {formatKm(route.km)} км.</h2>
+              <p className="mt-3 leading-relaxed text-limestone/80">
+                Повече километри за тази пътека не се добавят. Избери следващата.
+              </p>
+              <ul className="mt-5 space-y-2">
+                {allRoutes
+                  .filter((item) => item.slug !== route.slug)
+                  .map((item) => (
+                    <li key={item.slug}>
+                      <Link
+                        to={`/?patea=${item.slug}#zapisvane`}
+                        className="font-semibold text-limestone underline-offset-4 hover:underline"
+                      >
+                        {item.km} км · {item.title}
+                        <span className="font-normal text-limestone/70"> · {item.region}</span>
+                      </Link>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          ) : (
+            <>
+              <AddActivityForm code={participant.code} onAdded={onAdded} />
+              <div className="rounded-3xl border border-stone/10 p-5">
+                <button
+                  type="button"
+                  onClick={onStrava}
+                  className="rounded-full border border-stone/20 px-5 py-2.5 font-semibold hover:border-copper"
+                >
+                  Свържи Strava
+                </button>
+                <p className="mt-3 text-sm leading-relaxed text-stone/70">
+                  Ръчното записване работи сега. Strava е следващата стъпка.
+                </p>
+                {stravaNote && <p className="mt-2 text-sm">{stravaNote}</p>}
+              </div>
+            </>
+          )}
         </div>
         <div>
           <h2 className="font-serif text-3xl">Тренировки</h2>
+          {finished && participant.total_km > route.km + 0.01 && (
+            <p className="mt-2 text-sm text-stone/70">
+              За пътеката се броят {formatKm(route.km)} км. По-късните записи не я удължават.
+            </p>
+          )}
           {activities.length === 0 ? (
             <p className="mt-3 text-stone/70">Все още няма записана тренировка. Първият километър мести маркера от старта.</p>
           ) : (

@@ -49,7 +49,7 @@ final class ActivityController
         }
 
         $participant = $this->db->one(
-            'SELECT p.id, p.total_km, r.slug
+            'SELECT p.id, p.total_km, r.slug, r.km AS route_km
              FROM participants p
              JOIN routes r ON r.id = p.route_id
              WHERE p.code = ?',
@@ -57,6 +57,11 @@ final class ActivityController
         );
         if (!$participant) {
             json_response(404, ['error' => 'Няма участник с този код.']);
+            return;
+        }
+        $left = round((float) $participant['route_km'] - (float) $participant['total_km'], 2);
+        if ($left < 0.1) {
+            json_response(422, ['error' => 'Тази пътека е изпълнена. Избери друга.']);
             return;
         }
 
@@ -94,6 +99,9 @@ final class ActivityController
         if ($km === null) {
             json_response(422, ['error' => 'Напиши километрите, между 0.1 и 200.']);
             return;
+        }
+        if ($km > $left) {
+            $km = $left;
         }
 
         $now = gmdate('c');
