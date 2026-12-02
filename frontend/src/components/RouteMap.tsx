@@ -119,7 +119,7 @@ export function RouteMap({
   }
 
   return (
-    <div className={`relative overflow-hidden rounded-2xl border border-stone/10 ${className}`}>
+    <div className={`relative z-0 overflow-hidden rounded-2xl border border-stone/10 ${className}`}>
       <MapContainer
         center={positions[0] ?? [42.7, 26.33]}
         zoom={12}
@@ -170,7 +170,7 @@ export function RouteMap({
         )}
       </MapContainer>
       {showRunner && (
-        <p className="pointer-events-none absolute bottom-3 left-3 z-[500] rounded-full bg-stone/85 px-3 py-1 text-sm text-limestone">
+        <p className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-full bg-stone/85 px-3 py-1 text-sm text-limestone">
           {formatKm(alongKm)} от {formatKm(routeKm)} км
         </p>
       )}

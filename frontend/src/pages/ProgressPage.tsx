@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError, connectStrava, fetchProgress } from '../api/client'
 import { AddActivityForm } from '../components/AddActivityForm'
+import { MedalArt } from '../components/MedalShowcase'
 import { PointPhoto } from '../components/RouteSection'
 import { RouteMap } from '../components/RouteMap'
 import { landmarks } from '../data/landmarks'
@@ -102,6 +103,21 @@ export function ProgressPage() {
       </p>
       {participant.courier && (
         <p className="mt-3 text-sm text-stone/80">Офис за медала: {participant.courier}</p>
+      )}
+
+      {finished && route.has_medal && (
+        <div className="mt-8 flex flex-col items-center gap-6 rounded-3xl bg-stone px-6 py-8 text-limestone sm:flex-row sm:items-center">
+          <MedalArt size={150} km={route.km} />
+          <div>
+            <p className="text-sm uppercase tracking-[0.18em] text-copper">Финал</p>
+            <h2 className="mt-2 font-serif text-3xl">Медалът е заслужен.</h2>
+            <p className="mt-3 max-w-xl leading-relaxed text-limestone/80">
+              {participant.courier
+                ? `Пратката е към офиса, който си написал: ${participant.courier}.`
+                : 'Пратката тръгва към офиса от записа.'}
+            </p>
+          </div>
+        </div>
       )}
 
       <div className="mt-8">

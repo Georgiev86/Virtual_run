@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 
 const links = [
   { href: '#kak-raboti', label: 'Как работи' },
+  { href: '#distancii', label: 'Дистанции' },
   { href: '#marshrut', label: 'Маршрут' },
   { href: '#kasi', label: 'Къси пътеки' },
   { href: '#zapisvane', label: 'Записване' },
