@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { allRoutes } from '../data/routes'
 import { DistanceChoice } from '../components/DistanceChoice'
+import { ElenovoSection } from '../components/ElenovoSection'
 import { Hero } from '../components/Hero'
 import { HowItWorks } from '../components/HowItWorks'
 import { MedalShowcase } from '../components/MedalShowcase'
@@ -38,6 +39,7 @@ export function HomePage() {
       <MedalShowcase />
       <DistanceChoice slug={slug} onChoose={choose} />
       <RouteSection />
+      <ElenovoSection slug={slug} onChoose={choose} />
       <ShortRoutes onChoose={choose} />
       <RegistrationForm slug={slug} onSlug={setSlug} />
     </>

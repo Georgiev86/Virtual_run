@@ -26,6 +26,33 @@ export const medalRoutes: DistanceOption[] = [
   },
 ]
 
+export const elenovoRoutes: DistanceOption[] = [
+  {
+    slug: 'elenovo-4',
+    title: 'Еленово трейл',
+    km: 4.1,
+    hasMedal: false,
+    region: 'Светиилийски възвишения',
+    summary: 'Късата обиколка от язовир Кара дере до Острия чатал и обратно.',
+  },
+  {
+    slug: 'elenovo-10',
+    title: 'Еленово трейл',
+    km: 9.8,
+    hasMedal: false,
+    region: 'Светиилийски възвишения',
+    summary: 'По билото покрай Нишани и Каракая. Линията от организатора е 9.8 км.',
+  },
+  {
+    slug: 'elenovo-21',
+    title: 'Еленово трейл',
+    km: 20.7,
+    hasMedal: false,
+    region: 'Светиилийски възвишения',
+    summary: 'До тюрбето на Кадемли баба и обратно покрай Каракая. Линията е 20.7 км.',
+  },
+]
+
 export const shortRoutes: DistanceOption[] = [
   {
     slug: 'sofia-12',
@@ -61,4 +88,4 @@ export const shortRoutes: DistanceOption[] = [
   },
 ]
 
-export const allRoutes = [...medalRoutes, ...shortRoutes]
+export const allRoutes = [...medalRoutes, ...elenovoRoutes, ...shortRoutes]

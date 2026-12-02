@@ -60,6 +60,7 @@ final class Database
             ->fetch();
         if ($exists) {
             $this->ensureTrackColumn();
+            $this->ensureElenovoRoutes();
             return;
         }
         $sql = file_get_contents($schemaFile);
@@ -67,6 +68,17 @@ final class Database
             throw new RuntimeException('Липсва схемата.');
         }
         $this->pdo->exec($sql);
+        $this->ensureElenovoRoutes();
+    }
+
+    private function ensureElenovoRoutes(): void
+    {
+        $this->pdo->exec(
+            "INSERT OR IGNORE INTO routes (slug, title, km, has_medal, region) VALUES
+                ('elenovo-4', 'Еленово трейл', 4.1, 0, 'Светиилийски възвишения'),
+                ('elenovo-10', 'Еленово трейл', 9.8, 0, 'Светиилийски възвишения'),
+                ('elenovo-21', 'Еленово трейл', 20.7, 0, 'Светиилийски възвишения')",
+        );
     }
 
     private function ensureTrackColumn(): void

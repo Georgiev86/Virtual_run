@@ -6,7 +6,7 @@ import { MedalArt } from '../components/MedalShowcase'
 import { PointPhoto } from '../components/RouteSection'
 import { RouteMap } from '../components/RouteMap'
 import { allRoutes } from '../data/routes'
-import { landmarks } from '../data/landmarks'
+import { landmarksFor } from '../data/landmarks'
 import { formatKm, formatWhen } from '../lib/format'
 import type { Progress } from '../types'
 import { sportLabel } from '../types'
@@ -83,7 +83,8 @@ export function ProgressPage() {
   const tracks = activities.flatMap((activity) => (activity.track && activity.track.length > 1 ? [activity.track] : []))
   const doneKm = Math.min(participant.total_km, route.km)
   const finished = participant.total_km + 0.001 >= route.km
-  const cards = route.slug.startsWith('haydushki') ? landmarks.filter((item) => item.km <= route.km + 0.01) : []
+  const cards = landmarksFor(route.slug).filter((item) => item.km <= route.km + 0.01)
+  const shownPhoto = [...cards].reverse().find((point) => point.photo && participant.total_km + 0.01 >= point.km)
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-10">
@@ -133,6 +134,19 @@ export function ProgressPage() {
         )}
       </div>
 
+      {shownPhoto && (
+        <article className="mt-8 overflow-hidden rounded-3xl border border-copper/40 bg-white/70">
+          <PointPhoto src={shownPhoto.photo} alt={shownPhoto.name} />
+          <div className="p-5">
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-copper">
+              {formatKm(shownPhoto.km)} км · {shownPhoto.name}
+            </p>
+            <p className="mt-3 leading-relaxed">{shownPhoto.text}</p>
+            {shownPhoto.credit && <p className="mt-3 text-xs text-stone/60">{shownPhoto.credit}</p>}
+          </div>
+        </article>
+      )}
+
       {cards.length > 0 && (
         <div className="mt-10">
           <h2 className="font-serif text-3xl">Картички по пътеката</h2>
@@ -140,17 +154,18 @@ export function ProgressPage() {
             {cards.map((point) => {
               const open = participant.total_km + 0.01 >= point.km
               return (
-                <article key={point.km} className={`overflow-hidden rounded-2xl border ${open ? 'border-copper/40 bg-white/60' : 'border-stone/10 bg-stone/5'}`}>
-                  {open && <PointPhoto src={point.photo} alt={point.name} />}
+                <article key={`${point.km}-${point.name}`} className={`overflow-hidden rounded-2xl border ${open ? 'border-copper/40 bg-white/60' : 'border-stone/10 bg-stone/5'}`}>
+                  {open && point.photo && <PointPhoto src={point.photo} alt={point.name} />}
                   <div className="p-5">
                     <p className="text-sm font-semibold uppercase tracking-[0.16em] text-copper">
-                      {point.km} км · {point.name}
+                      {formatKm(point.km)} км · {point.name}
                     </p>
                     {open ? (
                       <p className="mt-3 leading-relaxed">{point.text}</p>
                     ) : (
                       <p className="mt-3 text-stone/60">Още напред. Картичката се отключва, когато минеш този километър.</p>
                     )}
+                    {open && point.credit && <p className="mt-3 text-xs text-stone/60">{point.credit}</p>}
                   </div>
                 </article>
               )

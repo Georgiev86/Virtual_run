@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, useMap } from 'react-leaflet'
 import { fetchRoute } from '../api/client'
-import { landmarks } from '../data/landmarks'
+import { landmarksFor } from '../data/landmarks'
 import { formatKm } from '../lib/format'
 import { clipLine, pointAtKm, sliceLine, toLatLngs } from '../lib/position'
 import type { RoutePayload } from '../types'
@@ -111,7 +111,7 @@ export function RouteMap({
     return sliceLine(line, alongKm, routeKm)
   }, [alongKm, line, routeKm, showRunner])
   const runner = useMemo(() => (line && showRunner ? pointAtKm(line, alongKm) : null), [alongKm, line, showRunner])
-  const points = slug.startsWith('haydushki') ? landmarks.filter((item) => item.km <= routeKm + 0.01) : []
+  const points = landmarksFor(slug).filter((item) => item.km <= routeKm + 0.01)
 
   if (error) {
     return (
@@ -151,7 +151,7 @@ export function RouteMap({
           const reached = showProgress && progressKm + 0.01 >= point.km
           return (
             <CircleMarker
-              key={point.km}
+              key={`${point.km}-${point.name}`}
               center={[point.lat, point.lng]}
               radius={reached ? 7 : 5}
               pathOptions={{
@@ -165,6 +165,9 @@ export function RouteMap({
                 <strong>
                   {point.km} км · {point.name}
                 </strong>
+                {point.photo && (reached || !showProgress) && (
+                  <img src={point.photo} alt={point.name} style={{ display: 'block', width: 220, marginTop: 8 }} />
+                )}
               </Popup>
             </CircleMarker>
           )

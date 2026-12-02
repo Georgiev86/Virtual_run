@@ -15,6 +15,9 @@ final class RouteController
         'plovdiv-12' => 'plovdiv-12.json',
         'varna-10' => 'varna-10.json',
         'burgas-15' => 'burgas-15.json',
+        'elenovo-4' => 'elenovo-4.json',
+        'elenovo-10' => 'elenovo-10.json',
+        'elenovo-21' => 'elenovo-21.json',
     ];
 
     public function __construct(private Database $db, private string $routesDir)
