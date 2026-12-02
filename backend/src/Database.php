@@ -59,6 +59,7 @@ final class Database
             ->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'routes'")
             ->fetch();
         if ($exists) {
+            $this->ensureTrackColumn();
             return;
         }
         $sql = file_get_contents($schemaFile);
@@ -66,5 +67,16 @@ final class Database
             throw new RuntimeException('Липсва схемата.');
         }
         $this->pdo->exec($sql);
+    }
+
+    private function ensureTrackColumn(): void
+    {
+        $columns = $this->pdo->query('PRAGMA table_info(activities)')->fetchAll();
+        foreach ($columns as $column) {
+            if (($column['name'] ?? '') === 'track_path') {
+                return;
+            }
+        }
+        $this->pdo->exec('ALTER TABLE activities ADD COLUMN track_path TEXT');
     }
 }

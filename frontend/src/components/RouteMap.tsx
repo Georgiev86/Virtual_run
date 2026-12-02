@@ -13,6 +13,7 @@ type RouteMapProps = {
   animateToken?: number
   showRunner?: boolean
   showProgress?: boolean
+  tracks?: [number, number][][]
   className?: string
 }
 
@@ -40,6 +41,7 @@ export function RouteMap({
   animateToken = 0,
   showRunner = false,
   showProgress = false,
+  tracks = [],
   className = 'h-[340px] md:h-[460px]',
 }: RouteMapProps) {
   const [payload, setPayload] = useState<RoutePayload | null>(null)
@@ -94,6 +96,14 @@ export function RouteMap({
   const routeKm = payload?.route.km ?? 0
   const alongKm = Math.min(Math.max(shownKm, 0), routeKm)
   const positions = useMemo(() => (line ? toLatLngs(line) : []), [line])
+  const trackLines = useMemo(
+    () =>
+      tracks
+        .filter((line) => line.length > 1)
+        .map((line) => line.map(([lng, lat]) => [lat, lng] as [number, number])),
+    [tracks],
+  )
+  const fitPositions = useMemo(() => [...positions, ...trackLines.flat()], [positions, trackLines])
   const done = useMemo(() => (line && showRunner ? sliceLine(line, 0, alongKm) : null), [alongKm, line, showRunner])
   const rest = useMemo(() => {
     if (!line) return null
@@ -130,7 +140,7 @@ export function RouteMap({
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        <FitLine positions={positions} />
+        <FitLine positions={fitPositions.length > 1 ? fitPositions : positions} />
         {rest && (
           <Polyline positions={toLatLngs(rest)} pathOptions={{ color: '#1f3d32', weight: 4, opacity: 0.85 }} />
         )}
@@ -159,6 +169,13 @@ export function RouteMap({
             </CircleMarker>
           )
         })}
+        {trackLines.map((line, index) => (
+          <Polyline
+            key={`track-${index}`}
+            positions={line}
+            pathOptions={{ color: '#c4622d', weight: 4, opacity: 0.95, dashArray: '7 6' }}
+          />
+        ))}
         {runner && (
           <CircleMarker
             center={runner}

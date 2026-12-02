@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ApiError, connectStrava, fetchProgress } from '../api/client'
+import { ApiError, clearRouteCache, connectStrava, fetchProgress } from '../api/client'
 import { AddActivityForm } from '../components/AddActivityForm'
 import { MedalArt } from '../components/MedalShowcase'
 import { PointPhoto } from '../components/RouteSection'
@@ -38,8 +38,9 @@ export function ProgressPage() {
     }
   }, [code])
 
-  async function onAdded(totalKm: number) {
+  async function onAdded(totalKm: number, routeSaved = false) {
     if (!data) return
+    if (routeSaved) clearRouteCache(data.route.slug)
     const previous = data.participant.total_km
     try {
       const fresh = await fetchProgress(code)
@@ -78,6 +79,7 @@ export function ProgressPage() {
   }
 
   const { participant, route, activities } = data
+  const tracks = activities.flatMap((activity) => (activity.track && activity.track.length > 1 ? [activity.track] : []))
   const doneKm = Math.min(participant.total_km, route.km)
   const finished = participant.total_km + 0.001 >= route.km
   const cards = route.slug.startsWith('haydushki') ? landmarks.filter((item) => item.km <= route.km + 0.01) : []
@@ -128,7 +130,11 @@ export function ProgressPage() {
           animateToken={token}
           showRunner
           showProgress
+          tracks={tracks}
         />
+        {tracks.length > 0 && (
+          <p className="mt-3 text-sm text-stone/70">Пунктирът е трасето от качения файл.</p>
+        )}
       </div>
 
       {cards.length > 0 && (
@@ -181,19 +187,26 @@ export function ProgressPage() {
           ) : (
             <ul className="mt-4 divide-y divide-stone/10">
               {activities.map((activity) => (
-                <li key={activity.id} className="flex items-center justify-between gap-4 py-3">
-                  <div>
-                    <p className="font-semibold">{sportLabel[activity.sport] ?? activity.sport}</p>
-                    <p className="text-sm text-stone/60">{formatWhen(activity.created_at)}</p>
-                  </div>
-                  <div className="text-right">
+                <li key={activity.id} className="py-4">
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <p className="font-semibold">{sportLabel[activity.sport] ?? activity.sport}</p>
+                      <p className="text-sm text-stone/60">{formatWhen(activity.created_at)}</p>
+                    </div>
                     <p className="font-serif text-2xl">{formatKm(activity.km)} км</p>
-                    {activity.has_screenshot && (
-                      <a className="text-sm text-pine underline-offset-4 hover:underline" href={`/api/progress/${participant.code}/screenshot/${activity.id}`}>
-                        снимка
-                      </a>
-                    )}
                   </div>
+                  {activity.track && activity.track.length > 1 && (
+                    <p className="mt-2 text-sm text-pine">Трасето от файла е на картата.</p>
+                  )}
+                  {activity.has_screenshot && (
+                    <a href={`/api/progress/${participant.code}/screenshot/${activity.id}`} className="mt-3 block">
+                      <img
+                        src={`/api/progress/${participant.code}/screenshot/${activity.id}`}
+                        alt={`Снимка от ${sportLabel[activity.sport] ?? activity.sport}, ${formatKm(activity.km)} км`}
+                        className="max-h-80 w-full rounded-2xl object-cover"
+                      />
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>

@@ -35,6 +35,7 @@ if (str_starts_with($uri, '/api')) {
             $db,
             $root . '/routes',
             getenv('SCREENSHOT_DIR') ?: $root . '/backend/storage/screenshots',
+            getenv('TRACK_DIR') ?: $root . '/backend/storage/tracks',
         ))->dispatch($method, $uri);
     } catch (Throwable $e) {
         error_log($e->getMessage());

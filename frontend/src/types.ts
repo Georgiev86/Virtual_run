@@ -19,6 +19,7 @@ export type Activity = {
   km: number
   created_at: string
   has_screenshot: boolean
+  track?: [number, number][] | null
 }
 
 export type Progress = {

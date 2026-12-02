@@ -5,5 +5,7 @@ backend/storage/*.sqlite
 backend/storage/*.sqlite-*
 backend/storage/screenshots/*
 !backend/storage/screenshots/.gitkeep
+backend/storage/tracks/*
+!backend/storage/tracks/.gitkeep
 .env
 .DS_Store

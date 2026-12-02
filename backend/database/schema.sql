@@ -27,6 +27,7 @@ CREATE TABLE activities (
     sport TEXT NOT NULL,
     km REAL NOT NULL CHECK (km > 0),
     screenshot_path TEXT,
+    track_path TEXT,
     source TEXT NOT NULL CHECK (source IN ('manual', 'strava')),
     external_id TEXT,
     created_at TEXT NOT NULL

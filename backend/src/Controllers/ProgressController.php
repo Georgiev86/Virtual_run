@@ -8,8 +8,11 @@ use App\Database;
 
 final class ProgressController
 {
-    public function __construct(private Database $db, private string $screenshotDir)
-    {
+    public function __construct(
+        private Database $db,
+        private string $screenshotDir,
+        private string $trackDir,
+    ) {
     }
 
     public function show(string $code): void
@@ -74,20 +77,37 @@ final class ProgressController
     private function activities(int $participantId): array
     {
         $rows = $this->db->all(
-            'SELECT id, sport, km, created_at, screenshot_path
+            'SELECT id, sport, km, created_at, screenshot_path, track_path
              FROM activities
              WHERE participant_id = ?
              ORDER BY id ASC',
             [$participantId],
         );
-        return array_map(static function (array $row): array {
+        return array_map(function (array $row): array {
             return [
                 'id' => (int) $row['id'],
                 'sport' => $row['sport'],
                 'km' => (float) $row['km'],
                 'created_at' => $row['created_at'],
                 'has_screenshot' => $row['screenshot_path'] !== null && $row['screenshot_path'] !== '',
+                'track' => $this->track(is_string($row['track_path'] ?? null) ? $row['track_path'] : null),
             ];
         }, $rows);
+    }
+
+    /** @return list<array{0: float, 1: float}>|null */
+    private function track(?string $name): ?array
+    {
+        if ($name === null || preg_match('/^[a-f0-9]{32}\.json$/', $name) !== 1) {
+            return null;
+        }
+        $base = realpath($this->trackDir);
+        $file = $base ? realpath($base . '/' . $name) : false;
+        if ($base === false || $file === false || !is_file($file) || !str_starts_with($file, $base . DIRECTORY_SEPARATOR)) {
+            return null;
+        }
+        $data = json_decode((string) file_get_contents($file), true);
+        $coordinates = is_array($data) ? ($data['geometry']['coordinates'] ?? null) : null;
+        return is_array($coordinates) ? $coordinates : null;
     }
 }

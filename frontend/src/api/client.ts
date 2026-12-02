@@ -66,17 +66,27 @@ export function fetchProgress(code: string) {
   }).then((response) => parse<Progress>(response))
 }
 
-export function addActivity(input: { code: string; sport: Sport; km: number; screenshot: File }) {
+export function clearRouteCache(slug?: string) {
+  if (!slug) {
+    routeCache.clear()
+    routePending.clear()
+    return
+  }
+  routeCache.delete(slug)
+  routePending.delete(slug)
+}
+
+export function addActivity(input: { code: string; sport: Sport; km?: number; file?: File }) {
   const body = new FormData()
   body.set('code', input.code)
   body.set('sport', input.sport)
-  body.set('km', String(input.km))
-  body.set('screenshot', input.screenshot)
+  if (input.km !== undefined) body.set('km', String(input.km))
+  if (input.file) body.set('file', input.file)
   return fetch('/api/add-activity', {
     method: 'POST',
     body,
     headers: { Accept: 'application/json' },
-  }).then((response) => parse<{ total_km: number; activity: Activity }>(response))
+  }).then((response) => parse<{ total_km: number; route_saved: boolean; activity: Activity }>(response))
 }
 
 export function connectStrava() {

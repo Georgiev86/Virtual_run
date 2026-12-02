@@ -17,6 +17,7 @@ final class Router
         private Database $db,
         private string $routesDir,
         private string $screenshotDir,
+        private string $trackDir,
     ) {
     }
 
@@ -29,15 +30,15 @@ final class Router
             return;
         }
         if ($method === 'GET' && preg_match('#^/api/progress/([A-Za-z0-9]{8})$#', $path, $m)) {
-            (new ProgressController($this->db, $this->screenshotDir))->show($m[1]);
+            (new ProgressController($this->db, $this->screenshotDir, $this->trackDir))->show($m[1]);
             return;
         }
         if ($method === 'GET' && preg_match('#^/api/progress/([A-Za-z0-9]{8})/screenshot/(\d+)$#', $path, $m)) {
-            (new ProgressController($this->db, $this->screenshotDir))->screenshot($m[1], (int) $m[2]);
+            (new ProgressController($this->db, $this->screenshotDir, $this->trackDir))->screenshot($m[1], (int) $m[2]);
             return;
         }
         if ($method === 'POST' && $path === '/api/add-activity') {
-            (new ActivityController($this->db, $this->screenshotDir))->create();
+            (new ActivityController($this->db, $this->screenshotDir, $this->trackDir, $this->routesDir))->create();
             return;
         }
         if ($method === 'GET' && $path === '/api/route') {
